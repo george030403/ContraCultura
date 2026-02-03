@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}{{ producto.nombre }} - ContraCultura{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="/">Inicio</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="/productos">Productos</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>{{ producto.nombre }}</span>
+        </nav>
+    </div>
+</div>
+
+<div class="container">
+    <div class="product-detail">
+        <!-- Header del producto -->
+        <div class="product-detail-header">
+            <div class="product-icon {{ producto.categoria }}">
+                {% if producto.categoria == 'vinilo' %}
+                    <i class="fas fa-record-vinyl"></i>
+                {% elif producto.categoria == 'cd' %}
+                    <i class="fas fa-compact-disc"></i>
+                {% elif producto.categoria == 'cassette' %}
+                    <i class="fas fa-tape"></i>
+                {% elif producto.categoria == 'merchandising' %}
+                    <i class="fas fa-tshirt"></i>
+                {% elif producto.categoria == 'poster' %}
+                    <i class="fas fa-image"></i>
+                {% else %}
+                    <i class="fas fa-box"></i>
+                {% endif %}
+            </div>
+            
+            <div class="product-header-info">
+                <span class="category-badge {{ producto.categoria }}">
+                    {{ producto.categoria | upper }}
+                </span>
+                <h1 class="product-title">{{ producto.nombre }}</h1>
+                {% if producto.artista %}
+                    <p class="product-artist">
+                        <i class="fas fa-user"></i> {{ producto.artista }}
+                    </p>
+                {% endif %}
+            </div>
+            
+            <div class="product-header-actions">
+                <a href="/productos/{{ producto.id }}/editar" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <button class="btn btn-danger" onclick="confirmDelete()">
+                    <i class="fas fa-trash"></i> Eliminar
+                </button>
+            </div>
+        </div>
+        
+        <!-- Cuerpo del detalle -->
+        <div class="product-detail-body">
+            <div class="detail-grid">
+                <!-- Columna izquierda: Información -->
+                <div class="detail-info">
+                    <div class="info-card">
+                        <h3><i class="fas fa-info-circle"></i> Descripción</h3>
+                        <p>{{ producto.descripcion or 'Sin descripción disponible.' }}</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3><i class="fas fa-music"></i> Detalles Musicales</h3>
+                        <dl class="detail-list">
+                            <div class="detail-item">
+                                <dt>Artista</dt>
+                                <dd>{{ producto.artista or '-' }}</dd>
+                            </div>
+                            <div class="detail-item">
+                                <dt>Género</dt>
+                                <dd>{{ producto.genero or '-' }}</dd>
+                            </div>
+                            <div class="detail-item">
+                                <dt>Año</dt>
+                                <dd>{{ producto.anio_lanzamiento or '-' }}</dd>
+                            </div>
+                            <div class="detail-item">
+                                <dt>Formato</dt>
+                                <dd>{{ producto.formato or '-' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+                
+                <!-- Columna derecha: Precio y stock -->
+                <div class="detail-sidebar">
+                    <div class="price-card">
+                        <span class="price-label">Precio</span>
+                        <span class="price-value">{{ "%.2f"|format(producto.precio) }} €</span>
+                        
+                        <div class="stock-info">
+                            <span class="stock-label">Stock disponible:</span>
+                            <span class="stock-value {{ 'low' if producto.stock <= 5 else '' }}">
+                                {{ producto.stock }} unidades
+                            </span>
+                        </div>
+                        
+                        <div class="status-info">
+                            <span class="status-badge {{ 'active' if producto.activo else 'inactive' }}">
+                                {{ '✓ Producto Activo' if producto.activo else '✗ Producto Inactivo' }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="meta-card">
+                        <h4>Información del Sistema</h4>
+                        <dl class="meta-list">
+                            <div class="meta-item">
+                                <dt>ID</dt>
+                                <dd>#{{ producto.id }}</dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt>Creado</dt>
+                                <dd>{{ producto.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</dd>
+                            </div>
+                            <div class="meta-item">
+                                <dt>Actualizado</dt>
+                                <dd>{{ producto.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer con acciones -->
+        <div class="product-detail-footer">
+            <a href="/productos" class="btn btn-outline">
+                <i class="fas fa-arrow-left"></i> Volver al Catálogo
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmación -->
+<div class="modal" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>¿Estás seguro de que deseas eliminar <strong>{{ producto.nombre }}</strong>?</p>
+            <div class="delete-options">
+                <label class="radio-label">
+                    <input type="radio" name="deleteType" value="soft" checked>
+                    <span>Desactivar (soft delete)</span>
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="deleteType" value="hard">
+                    <span>Eliminar permanentemente</span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-danger" onclick="deleteProduct()">
+                <i class="fas fa-trash"></i> Eliminar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const productoId = {{ producto.id }};
+const deleteModal = document.getElementById('deleteModal');
+
+function confirmDelete() {
+    deleteModal.classList.add('show');
+}
+
+function closeModal() {
+    deleteModal.classList.remove('show');
+}
+
+async function deleteProduct() {
+    const softDelete = document.querySelector('input[name="deleteType"]:checked').value === 'soft';
+    
+    try {
+        const response = await fetch(`/productos/${productoId}?soft_delete=${softDelete}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            showToast('Producto eliminado correctamente', 'success');
+            setTimeout(() => {
+                window.location.href = '/productos';
+            }, 1500);
+        } else {
+            const error = await response.json();
+            showToast(error.detail || 'Error al eliminar', 'error');
+        }
+    } catch (error) {
+        showToast('Error de conexión', 'error');
+    }
+}
+
+deleteModal.addEventListener('click', (e) => {
+    if (e.target === deleteModal) closeModal();
+});
+</script>
+{% endblock %}

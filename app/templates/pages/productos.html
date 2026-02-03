@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo de Productos - ContraCultura{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-compact-disc"></i> Catálogo de Productos
+        </h1>
+        <p class="page-subtitle">Gestiona el inventario de la tienda</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Buscar productos..." class="search-input">
+            </div>
+            
+            <select id="filterCategoria" class="filter-select">
+                <option value="">Todas las categorías</option>
+                <option value="vinilo">🎵 Vinilos</option>
+                <option value="cd">💿 CDs</option>
+                <option value="cassette">📼 Cassettes</option>
+                <option value="merchandising">👕 Merchandising</option>
+                <option value="poster">🖼️ Posters</option>
+            </select>
+            
+            <select id="filterGenero" class="filter-select">
+                <option value="">Todos los géneros</option>
+            </select>
+            
+            <label class="checkbox-label">
+                <input type="checkbox" id="filterActivos" checked>
+                Solo activos
+            </label>
+        </div>
+        
+        <div class="toolbar-right">
+            <a href="/productos/nuevo" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nuevo Producto
+            </a>
+        </div>
+    </div>
+    
+    <!-- Products Table -->
+    <div class="table-container">
+        <table class="data-table" id="productosTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Artista</th>
+                    <th>Género</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="productosBody">
+                <tr>
+                    <td colspan="9" class="loading-cell">
+                        <i class="fas fa-spinner fa-spin"></i> Cargando productos...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    <div class="pagination" id="pagination">
+        <button class="btn btn-outline" id="prevPage" disabled>
+            <i class="fas fa-chevron-left"></i> Anterior
+        </button>
+        <span class="pagination-info" id="paginationInfo">Página 1</span>
+        <button class="btn btn-outline" id="nextPage">
+            Siguiente <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación</h3>
+            <button class="modal-close" id="closeDeleteModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>¿Estás seguro de que deseas eliminar el producto <strong id="deleteProductName"></strong>?</p>
+            <div class="delete-options">
+                <label class="radio-label">
+                    <input type="radio" name="deleteType" value="soft" checked>
+                    <span>Desactivar (soft delete)</span>
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="deleteType" value="hard">
+                    <span>Eliminar permanentemente</span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" id="cancelDelete">Cancelar</button>
+            <button class="btn btn-danger" id="confirmDelete">
+                <i class="fas fa-trash"></i> Eliminar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Estado de la aplicación
+let currentPage = 1;
+let perPage = 15;
+let totalPages = 1;
+let deleteProductId = null;
+
+// Elementos del DOM
+const searchInput = document.getElementById('searchInput');
+const filterCategoria = document.getElementById('filterCategoria');
+const filterGenero = document.getElementById('filterGenero');
+const filterActivos = document.getElementById('filterActivos');
+const productosBody = document.getElementById('productosBody');
+const prevPageBtn = document.getElementById('prevPage');
+const nextPageBtn = document.getElementById('nextPage');
+const paginationInfo = document.getElementById('paginationInfo');
+
+// Modal de eliminación
+const deleteModal = document.getElementById('deleteModal');
+const deleteProductName = document.getElementById('deleteProductName');
+const closeDeleteModal = document.getElementById('closeDeleteModal');
+const cancelDelete = document.getElementById('cancelDelete');
+const confirmDelete = document.getElementById('confirmDelete');
+
+// Cargar géneros al inicio
+async function loadGeneros() {
+    try {
+        const response = await fetch('/productos/generos');
+        const generos = await response.json();
+        
+        generos.forEach(genero => {
+            const option = document.createElement('option');
+            option.value = genero;
+            option.textContent = genero;
+            filterGenero.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Error cargando géneros:', error);
+    }
+}
+
+// Cargar productos
+async function loadProductos() {
+    productosBody.innerHTML = `
+        <tr>
+            <td colspan="9" class="loading-cell">
+                <i class="fas fa-spinner fa-spin"></i> Cargando productos...
+            </td>
+        </tr>
+    `;
+    
+    try {
+        let url = `/productos/?pagina=${currentPage}&por_pagina=${perPage}`;
+        url += `&solo_activos=${filterActivos.checked}`;
+        
+        if (filterCategoria.value) {
+            url += `&categoria=${filterCategoria.value}`;
+        }
+        if (filterGenero.value) {
+            url += `&genero=${encodeURIComponent(filterGenero.value)}`;
+        }
+        if (searchInput.value.trim()) {
+            url += `&artista=${encodeURIComponent(searchInput.value.trim())}`;
+        }
+        
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        renderProductos(data.productos);
+        updatePagination(data.total, data.pagina, data.por_pagina);
+        
+    } catch (error) {
+        console.error('Error cargando productos:', error);
+        productosBody.innerHTML = `
+            <tr>
+                <td colspan="9" class="error-cell">
+                    <i class="fas fa-exclamation-circle"></i> Error al cargar productos
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// Renderizar tabla de productos
+function renderProductos(productos) {
+    if (productos.length === 0) {
+        productosBody.innerHTML = `
+            <tr>
+                <td colspan="9" class="empty-cell">
+                    <i class="fas fa-box-open"></i>
+                    <p>No se encontraron productos</p>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    productosBody.innerHTML = productos.map(p => `
+        <tr class="${!p.activo ? 'inactive-row' : ''}">
+            <td><span class="id-badge">#${p.id}</span></td>
+            <td>
+                <div class="product-name">
+                    <strong>${escapeHtml(p.nombre)}</strong>
+                    ${p.formato ? `<small>${escapeHtml(p.formato)}</small>` : ''}
+                </div>
+            </td>
+            <td><span class="category-badge ${p.categoria}">${getCategoryIcon(p.categoria)} ${p.categoria}</span></td>
+            <td>${p.artista ? escapeHtml(p.artista) : '<span class="text-muted">-</span>'}</td>
+            <td>${p.genero ? escapeHtml(p.genero) : '<span class="text-muted">-</span>'}</td>
+            <td><span class="price">${formatPrice(p.precio)} €</span></td>
+            <td><span class="stock ${p.stock <= 5 ? 'low' : ''}">${p.stock}</span></td>
+            <td>
+                <span class="status-badge ${p.activo ? 'active' : 'inactive'}">
+                    ${p.activo ? '✓ Activo' : '✗ Inactivo'}
+                </span>
+            </td>
+            <td>
+                <div class="action-buttons">
+                    <a href="/productos/${p.id}" class="btn-icon btn-view" title="Ver detalles">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <a href="/productos/${p.id}/editar" class="btn-icon btn-edit" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <button class="btn-icon btn-delete" title="Eliminar" onclick="openDeleteModal(${p.id}, '${escapeHtml(p.nombre)}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// Actualizar paginación
+function updatePagination(total, page, perPage) {
+    totalPages = Math.ceil(total / perPage);
+    currentPage = page;
+    
+    paginationInfo.textContent = `Página ${page} de ${totalPages} (${total} productos)`;
+    prevPageBtn.disabled = page <= 1;
+    nextPageBtn.disabled = page >= totalPages;
+}
+
+// Helpers
+function getCategoryIcon(category) {
+    const icons = {
+        'vinilo': '🎵',
+        'cd': '💿',
+        'cassette': '📼',
+        'merchandising': '👕',
+        'poster': '🖼️',
+        'libro': '📚'
+    };
+    return icons[category] || '📦';
+}
+
+function formatPrice(price) {
+    return parseFloat(price).toFixed(2);
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Modal de eliminación
+function openDeleteModal(id, name) {
+    deleteProductId = id;
+    deleteProductName.textContent = name;
+    deleteModal.classList.add('show');
+}
+
+function closeModal() {
+    deleteModal.classList.remove('show');
+    deleteProductId = null;
+}
+
+async function deleteProduct() {
+    if (!deleteProductId) return;
+    
+    const softDelete = document.querySelector('input[name="deleteType"]:checked').value === 'soft';
+    
+    try {
+        const response = await fetch(`/productos/${deleteProductId}?soft_delete=${softDelete}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            showToast('Producto eliminado correctamente', 'success');
+            closeModal();
+            loadProductos();
+        } else {
+            const error = await response.json();
+            showToast(error.detail || 'Error al eliminar', 'error');
+        }
+    } catch (error) {
+        showToast('Error de conexión', 'error');
+    }
+}
+
+// Event Listeners
+searchInput.addEventListener('input', debounce(() => {
+    currentPage = 1;
+    loadProductos();
+}, 300));
+
+filterCategoria.addEventListener('change', () => {
+    currentPage = 1;
+    loadProductos();
+});
+
+filterGenero.addEventListener('change', () => {
+    currentPage = 1;
+    loadProductos();
+});
+
+filterActivos.addEventListener('change', () => {
+    currentPage = 1;
+    loadProductos();
+});
+
+prevPageBtn.addEventListener('click', () => {
+    if (currentPage > 1) {
+        currentPage--;
+        loadProductos();
+    }
+});
+
+nextPageBtn.addEventListener('click', () => {
+    if (currentPage < totalPages) {
+        currentPage++;
+        loadProductos();
+    }
+});
+
+closeDeleteModal.addEventListener('click', closeModal);
+cancelDelete.addEventListener('click', closeModal);
+confirmDelete.addEventListener('click', deleteProduct);
+
+deleteModal.addEventListener('click', (e) => {
+    if (e.target === deleteModal) closeModal();
+});
+
+// Debounce utility
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+    loadGeneros();
+    loadProductos();
+});
+</script>
+{% endblock %}

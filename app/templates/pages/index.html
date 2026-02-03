@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - ContraCultura{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <i class="fas fa-record-vinyl spin"></i>
+            ContraCultura
+        </h1>
+        <p class="hero-subtitle">Sistema de Gestión de Productos</p>
+        <p class="hero-description">
+            CRUD completo con SQL directo, validaciones Pydantic y documentación Swagger
+        </p>
+        
+        <div class="hero-buttons">
+            <a href="/productos" class="btn btn-primary btn-lg">
+                <i class="fas fa-list"></i> Ver Catálogo
+            </a>
+            <a href="/productos/nuevo" class="btn btn-secondary btn-lg">
+                <i class="fas fa-plus"></i> Añadir Producto
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <h2 class="section-title">Resumen del Catálogo</h2>
+        
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalProductos">--</span>
+                    <span class="stat-label">Productos Totales</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon vinyl">
+                    <i class="fas fa-record-vinyl"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalVinilos">--</span>
+                    <span class="stat-label">Vinilos</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon cd">
+                    <i class="fas fa-compact-disc"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalCDs">--</span>
+                    <span class="stat-label">CDs</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon merch">
+                    <i class="fas fa-tshirt"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalMerch">--</span>
+                    <span class="stat-label">Merchandising</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        // Cargar estadísticas
+        const response = await fetch('/productos/?por_pagina=100&solo_activos=false');
+        const data = await response.json();
+        
+        document.getElementById('totalProductos').textContent = data.total;
+        
+        // Contar por categoría
+        const productos = data.productos;
+        const vinilos = productos.filter(p => p.categoria === 'vinilo').length;
+        const cds = productos.filter(p => p.categoria === 'cd').length;
+        const merch = productos.filter(p => p.categoria === 'merchandising').length;
+        
+        document.getElementById('totalVinilos').textContent = vinilos;
+        document.getElementById('totalCDs').textContent = cds;
+        document.getElementById('totalMerch').textContent = merch;
+        
+    } catch (error) {
+        console.error('Error cargando estadísticas:', error);
+    }
+});
+</script>
+{% endblock %}

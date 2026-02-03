@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ContraCultura{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header / Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="logo">
+                <i class="fas fa-record-vinyl"></i>
+                <span>ContraCultura</span>
+            </a>
+            
+            <nav class="nav-menu">
+                <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+                <a href="/productos" class="nav-link {% if active_page == 'productos' %}active{% endif %}">
+                    <i class="fas fa-compact-disc"></i> Productos
+                </a>
+                <a href="/productos/nuevo" class="nav-link {% if active_page == 'nuevo' %}active{% endif %}">
+                    <i class="fas fa-plus-circle"></i> Nuevo
+                </a>
+                <a href="/docs" class="nav-link" target="_blank">
+                    <i class="fas fa-book"></i> API Docs
+                </a>
+            </nav>
+            
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="/" class="mobile-link">Inicio</a>
+        <a href="/productos" class="mobile-link">Productos</a>
+        <a href="/productos/nuevo" class="mobile-link">Nuevo Producto</a>
+        <a href="/docs" class="mobile-link" target="_blank">API Docs</a>
+    </div>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <i class="fas fa-record-vinyl"></i>
+                <span>ContraCultura</span>
+            </div>
+            <p class="footer-text">
+                Taller CRUD - Acceso a Datos con SQL Directo (sin ORM)
+            </p>
+            <p class="footer-tech">
+                <i class="fab fa-python"></i> Python + FastAPI + MySQL + Pydantic
+            </p>
+        </div>
+    </footer>
+    
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    
+    <!-- Custom JS -->
+    <script src="/static/js/app.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

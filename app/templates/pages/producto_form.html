@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if producto else 'Nuevo' }} Producto - ContraCultura{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-{{ 'edit' if producto else 'plus-circle' }}"></i>
+            {{ 'Editar Producto' if producto else 'Nuevo Producto' }}
+        </h1>
+        <p class="page-subtitle">
+            {{ 'Modifica los datos del producto' if producto else 'Añade un nuevo producto al catálogo' }}
+        </p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="form-container">
+        <form id="productoForm" class="product-form">
+            <!-- Información básica -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-info-circle"></i> Información Básica
+                </h3>
+                
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="nombre" class="required">Nombre del Producto</label>
+                        <input type="text" id="nombre" name="nombre" 
+                               value="{{ producto.nombre if producto else '' }}"
+                               placeholder="Ej: Nevermind" 
+                               required minlength="2" maxlength="200">
+                        <span class="form-hint">Mínimo 2 caracteres, máximo 200</span>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categoria" class="required">Categoría</label>
+                        <select id="categoria" name="categoria" required>
+                            <option value="">Selecciona una categoría</option>
+                            <option value="vinilo" {{ 'selected' if producto and producto.categoria == 'vinilo' else '' }}>🎵 Vinilo</option>
+                            <option value="cd" {{ 'selected' if producto and producto.categoria == 'cd' else '' }}>💿 CD</option>
+                            <option value="cassette" {{ 'selected' if producto and producto.categoria == 'cassette' else '' }}>📼 Cassette</option>
+                            <option value="merchandising" {{ 'selected' if producto and producto.categoria == 'merchandising' else '' }}>👕 Merchandising</option>
+                            <option value="poster" {{ 'selected' if producto and producto.categoria == 'poster' else '' }}>🖼️ Poster</option>
+                            <option value="libro" {{ 'selected' if producto and producto.categoria == 'libro' else '' }}>📚 Libro</option>
+                            <option value="otro" {{ 'selected' if producto and producto.categoria == 'otro' else '' }}>📦 Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="formato">Formato</label>
+                        <input type="text" id="formato" name="formato" 
+                               value="{{ producto.formato if producto else '' }}"
+                               placeholder="Ej: LP, EP, Single, Talla M" 
+                               maxlength="50">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="descripcion">Descripción</label>
+                        <textarea id="descripcion" name="descripcion" 
+                                  placeholder="Descripción detallada del producto..."
+                                  rows="4" maxlength="2000">{{ producto.descripcion if producto else '' }}</textarea>
+                        <span class="form-hint">Máximo 2000 caracteres</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Información del artista -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-music"></i> Información Musical
+                </h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="artista">Artista / Banda</label>
+                        <input type="text" id="artista" name="artista" 
+                               value="{{ producto.artista if producto else '' }}"
+                               placeholder="Ej: Nirvana" 
+                               maxlength="150">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="genero">Género Musical</label>
+                        <select id="genero" name="genero">
+                            <option value="">Selecciona un género</option>
+                            <option value="Rock" {{ 'selected' if producto and producto.genero == 'Rock' else '' }}>Rock</option>
+                            <option value="Punk Rock" {{ 'selected' if producto and producto.genero == 'Punk Rock' else '' }}>Punk Rock</option>
+                            <option value="Post-Punk" {{ 'selected' if producto and producto.genero == 'Post-Punk' else '' }}>Post-Punk</option>
+                            <option value="Grunge" {{ 'selected' if producto and producto.genero == 'Grunge' else '' }}>Grunge</option>
+                            <option value="Metal" {{ 'selected' if producto and producto.genero == 'Metal' else '' }}>Metal</option>
+                            <option value="Nu Metal" {{ 'selected' if producto and producto.genero == 'Nu Metal' else '' }}>Nu Metal</option>
+                            <option value="Rock Alternativo" {{ 'selected' if producto and producto.genero == 'Rock Alternativo' else '' }}>Rock Alternativo</option>
+                            <option value="Indie Rock" {{ 'selected' if producto and producto.genero == 'Indie Rock' else '' }}>Indie Rock</option>
+                            <option value="Rock Progresivo" {{ 'selected' if producto and producto.genero == 'Rock Progresivo' else '' }}>Rock Progresivo</option>
+                            <option value="Electrónica" {{ 'selected' if producto and producto.genero == 'Electrónica' else '' }}>Electrónica</option>
+                            <option value="Hip-Hop" {{ 'selected' if producto and producto.genero == 'Hip-Hop' else '' }}>Hip-Hop</option>
+                            <option value="Jazz" {{ 'selected' if producto and producto.genero == 'Jazz' else '' }}>Jazz</option>
+                            <option value="Blues" {{ 'selected' if producto and producto.genero == 'Blues' else '' }}>Blues</option>
+                            <option value="Folk" {{ 'selected' if producto and producto.genero == 'Folk' else '' }}>Folk</option>
+                            <option value="Clásica" {{ 'selected' if producto and producto.genero == 'Clásica' else '' }}>Clásica</option>
+                            <option value="Otro" {{ 'selected' if producto and producto.genero == 'Otro' else '' }}>Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="anio_lanzamiento">Año de Lanzamiento</label>
+                        <input type="number" id="anio_lanzamiento" name="anio_lanzamiento" 
+                               value="{{ producto.anio_lanzamiento if producto and producto.anio_lanzamiento else '' }}"
+                               placeholder="Ej: 1991" 
+                               min="1900" max="2100">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Información comercial -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-euro-sign"></i> Información Comercial
+                </h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="precio" class="required">Precio (€)</label>
+                        <input type="number" id="precio" name="precio" 
+                               value="{{ producto.precio if producto else '' }}"
+                               placeholder="0.00" 
+                               step="0.01" min="0.01" max="99999.99" required>
+                        <span class="form-hint">Mayor que 0, máximo 99999.99</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="stock">Stock</label>
+                        <input type="number" id="stock" name="stock" 
+                               value="{{ producto.stock if producto else '0' }}"
+                               placeholder="0" 
+                               min="0" max="999999">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="activo">Estado</label>
+                        <div class="toggle-container">
+                            <label class="toggle">
+                                <input type="checkbox" id="activo" name="activo" 
+                                       {{ 'checked' if not producto or producto.activo else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-label" id="activoLabel">Activo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Botones -->
+            <div class="form-actions">
+                <a href="/productos" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> {{ 'Guardar Cambios' if producto else 'Crear Producto' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const productoId = {{ producto.id if producto else 'null' }};
+const isEdit = productoId !== null;
+
+const form = document.getElementById('productoForm');
+const activoCheckbox = document.getElementById('activo');
+const activoLabel = document.getElementById('activoLabel');
+
+// Toggle activo label
+activoCheckbox.addEventListener('change', () => {
+    activoLabel.textContent = activoCheckbox.checked ? 'Activo' : 'Inactivo';
+});
+
+// Submit form
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // Validar formulario
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    // Recoger datos
+    const formData = {
+        nombre: document.getElementById('nombre').value.trim(),
+        categoria: document.getElementById('categoria').value,
+        descripcion: document.getElementById('descripcion').value.trim() || null,
+        formato: document.getElementById('formato').value.trim() || null,
+        artista: document.getElementById('artista').value.trim() || null,
+        genero: document.getElementById('genero').value || null,
+        anio_lanzamiento: document.getElementById('anio_lanzamiento').value ? 
+                         parseInt(document.getElementById('anio_lanzamiento').value) : null,
+        precio: parseFloat(document.getElementById('precio').value),
+        stock: parseInt(document.getElementById('stock').value) || 0,
+        activo: activoCheckbox.checked
+    };
+    
+    try {
+        const url = isEdit ? `/productos/${productoId}` : '/productos/';
+        const method = isEdit ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            showToast(result.mensaje || 'Producto guardado correctamente', 'success');
+            
+            // Redirigir después de un momento
+            setTimeout(() => {
+                window.location.href = '/productos';
+            }, 1500);
+        } else {
+            // Mostrar errores de validación
+            if (result.detail) {
+                if (Array.isArray(result.detail)) {
+                    result.detail.forEach(err => {
+                        showToast(`${err.loc.join('.')}: ${err.msg}`, 'error');
+                    });
+                } else {
+                    showToast(result.detail, 'error');
+                }
+            } else {
+                showToast('Error al guardar el producto', 'error');
+            }
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('Error de conexión', 'error');
+    }
+});
+
+// Inicializar label de activo
+activoLabel.textContent = activoCheckbox.checked ? 'Activo' : 'Inactivo';
+</script>
+{% endblock %}
